@@ -650,12 +650,20 @@ class OneItemPerTitle(unittest.TestCase):
                                           "rule": "decision"})
         evidence.assert_not_called()
 
-    def test_a_decision_for_an_id_no_longer_contested_is_refused(self):
-        """A stale entry: someone fixed Wikidata, and the judgement nobody re-made must not linger."""
-        with self.assertRaisesRegex(wikidata.DecisionError, "stale"):
-            self.resolve_with({6618: ["Q754334"]}, {("tv", 6618): "Q754334"})
+    def test_a_decision_naming_the_sole_remaining_claimant_is_redundant_not_refused(self):
+        """Wikidata was fixed so only the decided item claims the id: the resolver picks it anyway."""
+        resolved, evidence = self.resolve_with({6618: ["Q754334"]}, {("tv", 6618): "Q754334"})
+        self.assertEqual(resolved, {6618: {"item": "Q754334"}})
+        evidence.assert_not_called()
+
+    def test_a_decision_for_an_id_no_item_claims_is_refused(self):
+        """A stale entry: the item stopped claiming the id, and the judgement nobody re-made must not linger."""
         with self.assertRaisesRegex(wikidata.DecisionError, "stale"):
             self.resolve_with({}, {("tv", 6618): "Q754334"})
+
+    def test_a_decision_conflicting_with_the_sole_remaining_claimant_is_refused(self):
+        with self.assertRaisesRegex(wikidata.DecisionError, "stale"):
+            self.resolve_with({6618: ["Q116195"]}, {("tv", 6618): "Q754334"})
 
     def test_a_decision_for_an_item_that_no_longer_claims_the_id_is_refused(self):
         with self.assertRaisesRegex(wikidata.DecisionError, "no longer one of its claimants"):
