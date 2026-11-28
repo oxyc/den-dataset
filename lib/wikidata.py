@@ -1033,7 +1033,7 @@ def resolve(ids, media, cache=None, decisions=None, on_request=None):
     that chose: `decision` when `data/wikidata-item-decisions.json` names the item, else the first of
     `RULES` that singles one out, else `ambiguous` with `item` None. `decisions` is `load_decisions()`'s
     map, read from the committed file when not given. Raises `DecisionError` for a decision about an id
-    among `ids` that it no longer fits.
+    among `ids` that it no longer fits; one that names the sole remaining claimant is redundant and passes.
     """
     decisions = load_decisions() if decisions is None else decisions
     claimant_args = (ids, media, cache)
@@ -1047,6 +1047,8 @@ def resolve(ids, media, cache=None, decisions=None, on_request=None):
         if decided is None:
             continue
         if tmdb_id not in contested:
+            if claimed.get(tmdb_id) == [decided]:
+                continue  # redundant, not wrong: the one remaining claimant is the item decided
             raise DecisionError(f"{DECISIONS} decides {media}:{tmdb_id}, which only "
                                 f"{claimed.get(tmdb_id) or 'no item'} now claims. Remove the stale entry.")
         if decided not in contested[tmdb_id]:
