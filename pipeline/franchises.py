@@ -552,18 +552,26 @@ def continues_line(key, listed, line):
         got[0]["fr__continues_line"]["noul"] >= LINE_TAKE
 
 
-def resolve(titles, groups, flagged, automatic, asked, answers, names, line=None):
+def resolve(titles, groups, flagged, automatic, asked, answers, names, line=None, retained=None):
     """`({franchise id: {name, source, members: {key: era}}}, counts)`: the automatic franchises, then each
     answered title's choice, then the groups its titles say are one franchise merged. `line` holds the line
     pass's answers: a separate adaptation it says continues the line is taken as one more title of it."""
     line = line or {}
+    retained = retained or {}
     franchise_of, era_of, source, confidence, umbrella_of = {}, {}, {}, {}, {}
     for key, (root, era) in automatic.items():
         franchise_of[key] = root
         era_of[key] = era
         source.setdefault(root, WIKIDATA)
         confidence[key] = 1.0
+    for key, (root, era) in retained.items():
+        franchise_of[key] = root
+        era_of[key] = era
+        source.setdefault(root, WIKIDATA)
+        confidence[key] = 1.0
     counts = collections.Counter(automatic=len(automatic))
+    if retained:
+        counts["retained baseline"] = len(retained)
     one = collections.defaultdict(list)
     separate = set()
     catalogue_votes = collections.defaultdict(list)
@@ -860,10 +868,43 @@ def disambiguate_duplicate_names(franchises):
     return changed
 
 
+def retained_unanswered(path, titles, groups, flagged, asked, answers):
+    """Previously published primaries that current evidence still states, while a new ambiguity waits.
+
+    A daily run starts with the live ``franchises.json``. Adding a related production or an overlapping
+    sequel chain can move an old title from automatic to asked even though its original, unflagged group
+    still explicitly contains it. Some old titles have neither a durable answer nor an article to ask, so
+    dropping their published primary would make them disappear forever. Keep only that same current group;
+    an existing answer, a removed membership, or a newly flagged group gets no carry-forward.
+    """
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            previous = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise StageError(f"franchises: cannot read the previous {path}: {exc}") from None
+    title_rows = previous.get("titles") if isinstance(previous, dict) else None
+    if not isinstance(title_rows, dict):
+        raise StageError(f"franchises: the previous {path} has no titles object")
+    kept = {}
+    for key in asked:
+        if key in answers:
+            continue
+        row = title_rows.get(key)
+        root = row.get("primary") if isinstance(row, dict) else row
+        if root in asked[key] and root in groups and root not in flagged and key in titles \
+                and key in groups[root].members:
+            kept[key] = (root, fg.era(key, groups[root], groups))
+    return kept
+
+
 def derive(ctx, titles, groups, automatic, asked, names, flagged):
     answers = read_answers(ctx, asked=asked)
     line = read_answers(ctx, p=LINE, asked=line_targets(asked, answers))
-    franchises, counts = resolve(titles, groups, flagged, automatic, asked, answers, names, line)
+    path = ctx.path(artifacts.FRANCHISES)
+    retained = retained_unanswered(path, titles, groups, flagged, asked, answers)
+    franchises, counts = resolve(titles, groups, flagged, automatic, asked, answers, names, line, retained)
     doc, of = document(franchises, groups, titles, names)
     disambiguated = disambiguate_duplicate_names(doc)
     check_unique_names(doc)
@@ -880,7 +921,6 @@ def derive(ctx, titles, groups, automatic, asked, names, flagged):
             "derivation": {"golden": os.path.relpath(GOLDEN, REPO), "goldenSha256": golden_sha,
                            "nameDisambiguations": disambiguated,
                            "eval": result, "counts": dict(counts), "model": PINNED_MODEL}}
-    path = ctx.path(artifacts.FRANCHISES)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     fd, candidate = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), prefix=".tmp-franchises-",
                                      suffix=".json")

@@ -52,12 +52,22 @@ def evaluate(derived, golden, corpus=None):
     era = {m["key"]: m.get("eraId", m.get("era"))
            for f in (derived.get("franchises") or {}).values() for m in f["members"]}
     pairs = hits = 0
+    together_misses = []
     era_pairs = era_hits = 0
     for case in golden["cases"]:
         together = case["together"]
+        case_misses = []
         for a, b in itertools.combinations(together, 2):
             pairs += 1
-            hits += bool(of.get(a)) and of.get(a) == of.get(b)
+            hit = bool(of.get(a)) and of.get(a) == of.get(b)
+            hits += hit
+            if not hit:
+                case_misses.append((a, b))
+        if case_misses:
+            a, b = case_misses[0]
+            more = len(case_misses) - 1
+            suffix = f" (+{more} more pair{'s' if more != 1 else ''})" if more else ""
+            together_misses.append(f"{case['name']}: {a} + {b}{suffix}")
         era_of = {k: i for i, keys in enumerate(case.get("eras") or []) for k in keys}
         placed = [k for k in era_of if of.get(k) and of.get(k) == of.get(together[0])]
         for a, b in itertools.combinations(placed, 2):
@@ -66,6 +76,7 @@ def evaluate(derived, golden, corpus=None):
     apart = [(a, b) for a, b in golden.get("apart") or [] if of.get(a) and of.get(a) == of.get(b)]
     none = [k for k in golden.get("none") or [] if of.get(k)]
     return {"togetherRecall": round(hits / pairs, 4) if pairs else 1.0, "togetherPairs": pairs,
+            "togetherMisses": together_misses,
             "eraAgreement": round(era_hits / era_pairs, 4) if era_pairs else 1.0, "eraPairs": era_pairs,
             "apartViolations": len(apart), "noneViolations": len(none),
             "violations": [f"{a} + {b}" for a, b in apart] + none}
@@ -76,7 +87,12 @@ def below_floors(result, floors):
     out = []
     for name in ("togetherRecall", "eraAgreement"):
         if result[name] < floors[name]:
-            out.append(f"{name} {result[name]} < floor {floors[name]}")
+            detail = ""
+            if name == "togetherRecall" and result.get("togetherMisses"):
+                shown = result["togetherMisses"][:8]
+                more = len(result["togetherMisses"]) - len(shown)
+                detail = ": " + "; ".join(shown) + (f"; +{more} cases" if more else "")
+            out.append(f"{name} {result[name]} < floor {floors[name]}{detail}")
     for name in ("apartViolations", "noneViolations"):
         if result[name] > floors[name]:
             out.append(f"{name} {result[name]} > floor {floors[name]}: {', '.join(result['violations'][:8])}")
