@@ -1455,6 +1455,12 @@
     },
     {
       "mediaType": "movie",
+      "tmdbId": 27699,
+      "alias": "Cries in the Night",
+      "why": "published scholarship on Jesús Franco records Cries in the Night as an English translation of Gritos en la noche for the same 1962 film"
+    },
+    {
+      "mediaType": "movie",
       "tmdbId": 27726,
       "alias": "Serpent",
       "why": "TMDB records it as an alternative title"
@@ -2439,6 +2445,12 @@
     },
     {
       "mediaType": "movie",
+      "tmdbId": 64084,
+      "alias": "Acorralada",
+      "why": "Chile's National Television Council records Chilevisión's broadcast of this 1993 Shannon Tweed film as Acorralada (A Woman Scorned)"
+    },
+    {
+      "mediaType": "movie",
       "tmdbId": 64131,
       "alias": "Bad Blood",
       "why": "TMDB records it as an alternative title"
@@ -2826,6 +2838,12 @@
       "tmdbId": 102629,
       "alias": "Bullet",
       "why": "reviewed: a real alternate or translated title"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 102913,
+      "alias": "The Hunt",
+      "why": "the National Library of Norway's filmography lists The Hunt under other titles for Erik Løchen's 1959 Jakten"
     },
     {
       "mediaType": "movie",
@@ -3297,6 +3315,12 @@
     },
     {
       "mediaType": "movie",
+      "tmdbId": 224084,
+      "alias": "The Last Bullet",
+      "why": "UCL's School of Slavonic and East European Studies catalogues Sergiu Nicolaescu's 1973 film as Ultimul cartuș [The Last Bullet]; TMDB records the exact GB and US title"
+    },
+    {
+      "mediaType": "movie",
       "tmdbId": 224815,
       "alias": "Skinwalkers",
       "why": "TMDB records it as an alternative title"
@@ -3342,6 +3366,12 @@
       "tmdbId": 241298,
       "alias": "The Outsider",
       "why": "TMDB records it as an alternative title"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 242423,
+      "alias": "Fuck",
+      "why": "the AFI Catalog records Fuck as the original title of Andy Warhol's 1969 Blue Movie before it was changed for release; TMDB also records the exact US alternative title"
     },
     {
       "mediaType": "movie",
@@ -3768,6 +3798,12 @@
       "tmdbId": 363579,
       "alias": "Secret Agent",
       "why": "TMDB records it as an alternative title"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 367584,
+      "alias": "Wonderland",
+      "why": "SWISS FILMS lists Wonderland as the English title of the same 2015 Heimatland, with the same ten directors and runtime"
     },
     {
       "mediaType": "movie",
@@ -4515,6 +4551,12 @@
     },
     {
       "mediaType": "movie",
+      "tmdbId": 795410,
+      "alias": "Glück",
+      "why": "producer Flare Film titles Henrika Kull's 2021 film GLÜCK/BLISS, and the Berlinale lists the same paired German and English titles"
+    },
+    {
+      "mediaType": "movie",
       "tmdbId": 797394,
       "alias": "Hansel & Gretel",
       "why": "reviewed: a real alternate or translated title"
@@ -4758,6 +4800,12 @@
       "tmdbId": 1242434,
       "alias": "High and Low",
       "why": "a Wikidata rdfs:label for this item in some language"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 1244523,
+      "alias": "Titan",
+      "why": "Constantin Film's project page identifies Titan (aka Snake) with this film's director, cast and Amazon premise; TMDB records Titan as its US working title"
     },
     {
       "mediaType": "movie",
@@ -5220,6 +5268,12 @@
       "tmdbId": 95881,
       "alias": "Rings",
       "why": "reviewed: a real alternate or translated title"
+    },
+    {
+      "mediaType": "tv",
+      "tmdbId": 98031,
+      "alias": "Running Man",
+      "why": "CNR's report of the show's official 2017 announcement documents its English logo and title changing from Running Man to Keep Running"
     },
     {
       "mediaType": "tv",
