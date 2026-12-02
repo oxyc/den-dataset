@@ -547,6 +547,68 @@ class Stage(unittest.TestCase):
             self.assertEqual(got, {}, now)
             self.assertEqual(counts["answered under other candidates"], 1, now)
 
+    def test_an_unanswered_published_title_keeps_its_still_stated_primary(self):
+        """A new overlapping chain must not drop old members that have no article to ask (#322)."""
+        titles = {
+            "movie:1": fg.Title("movie:1", "Old One", 2001),
+            "movie:2": fg.Title("movie:2", "Old Two", 2002),
+            "movie:3": fg.Title("movie:3", "New Sequel", 2026),
+            "movie:4": fg.Title("movie:4", "Other Franchise Entry", 2000),
+        }
+        groups = {
+            "Qfranchise": fg.Group("Qfranchise", "franchise", "The Franchise",
+                                     ["movie:1", "movie:2", "movie:4"]),
+            "chain:movie:1": fg.Group("chain:movie:1", "chain", "The Chain",
+                                        ["movie:1", "movie:2", "movie:3"]),
+        }
+        automatic, asked = fg.plan(titles, groups)
+        self.assertEqual(set(asked), {"movie:1", "movie:2"})
+        previous = os.path.join(self.dir, "previous-franchises.json")
+        with open(previous, "w", encoding="utf-8") as fh:
+            json.dump({"titles": {"movie:1": {"primary": "Qfranchise"},
+                                    "movie:2": {"primary": "Qfranchise"}}}, fh)
+
+        retained = franchises.retained_unanswered(previous, titles, groups, {}, asked, {})
+        got, counts = franchises.resolve(titles, groups, {}, automatic, asked, {}, {}, retained=retained)
+        self.assertEqual(got["Qfranchise"]["members"],
+                         {"movie:1": None, "movie:2": None, "movie:4": None})
+        self.assertEqual(counts["retained baseline"], 2)
+
+        self.assertEqual(franchises.retained_unanswered(
+            previous, titles, groups, {"Qfranchise": "catalogue"}, asked, {}), {})
+        answered = {"movie:1": (decision(), ["Qfranchise"])}
+        self.assertNotIn("movie:1", franchises.retained_unanswered(
+            previous, titles, groups, {}, asked, answered))
+        without_prior_candidate = {**asked, "movie:1": ["chain:movie:1"]}
+        self.assertNotIn("movie:1", franchises.retained_unanswered(
+            previous, titles, groups, {}, without_prior_candidate, {}))
+
+    def test_recall_failure_names_each_affected_case_compactly(self):
+        golden = {"cases": [
+            {"name": "First", "together": ["movie:1", "movie:2", "movie:3"]},
+            {"name": "Second", "together": ["movie:4", "movie:5"]},
+        ], "floors": {"togetherRecall": 1.0, "eraAgreement": 1.0,
+                       "apartViolations": 0, "noneViolations": 0}}
+        derived = {"titles": {"movie:1": "A", "movie:2": "A", "movie:3": "B",
+                               "movie:4": "C", "movie:5": "D"}, "franchises": {}}
+        result = franchises.eval_franchises.evaluate(derived, golden)
+        self.assertEqual(result["togetherMisses"], [
+            "First: movie:1 + movie:3 (+1 more pair)",
+            "Second: movie:4 + movie:5",
+        ])
+        [failure] = franchises.eval_franchises.below_floors(result, golden["floors"])
+        self.assertIn("First: movie:1 + movie:3 (+1 more pair); Second: movie:4 + movie:5", failure)
+
+        many = {**result, "togetherMisses": [f"Case {i}: movie:{i} + tv:{i}" for i in range(10)]}
+        [bounded] = franchises.eval_franchises.below_floors(many, golden["floors"])
+        self.assertIn("Case 7", bounded)
+        self.assertNotIn("Case 8", bounded)
+        self.assertTrue(bounded.endswith("+2 cases"))
+
+        passing = franchises.eval_franchises.evaluate(
+            {"titles": {key: "A" for key in derived["titles"]}, "franchises": {}}, golden)
+        self.assertEqual(passing["togetherMisses"], [])
+
     def test_below_a_floor_nothing_is_written(self):
         self.golden({**GOLDEN, "apart": [["movie:5", "movie:7"]]})
         with self.assertRaises(StageError) as refused:
