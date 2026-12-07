@@ -913,6 +913,38 @@ class OneItemPerTitle(Staged):
         self.assertNotIn("wikidataItem", record)
         self.assertNotIn("wikidataCandidates", record)
 
+    def test_a_revisited_title_whose_wikidata_claim_vanished_keeps_an_empty_record(self):
+        """A published title whose TMDB id was removed on Wikidata must stay in facts with an empty record so
+        consolidate_corpus and store/build keep it rather than aborting the daily run, and regain its facts if
+        Wikidata restores the claim on a later revisit (oxyc/den-dataset#333)."""
+        self.run_stage()
+        self.assertIn("movie:1", self.read("facts-fields.json"))
+
+        # Wikidata no longer claims movie:1, and the change set lists it for revisit.
+        self.wd.facts[("movie", 1)] = {}
+        self.wd.titles.pop(("movie", 1), None)
+        changes_dir = os.path.join(self.out, "changes")
+        os.makedirs(changes_dir, exist_ok=True)
+        with open(os.path.join(changes_dir, "plan.json"), "w", encoding="utf-8") as fh:
+            json.dump({"baseline": {"datasetVersion": "live"}, "revisit": 1}, fh)
+        with open(os.path.join(changes_dir, "items.txt"), "w", encoding="utf-8") as fh:
+            fh.write("")
+        with open(os.path.join(changes_dir, "revisit.txt"), "w", encoding="utf-8") as fh:
+            fh.write("movie:1\n")
+        self.run_stage()
+
+        shipped = {(r["mediaType"], r["tmdbId"]): r for r in self.read(f"facts-{VERSION}.pre-merge.json")["records"]}
+        self.assertEqual(shipped[("movie", 1)], {"mediaType": "movie", "tmdbId": 1, "hasVector": True})
+        self.assertIn("movie:1", self.read("facts-fields.json"))
+
+        # When the claim returns on a later revisit, its facts come back.
+        self.wd.facts[("movie", 1)] = {"imdbId": "tt0000001"}
+        self.wd.titles[("movie", 1)] = {"article": "One", "label": "One", "original": None, "aliases": []}
+        self.run_stage()
+        restored = {(r["mediaType"], r["tmdbId"]): r for r in self.read(f"facts-{VERSION}.pre-merge.json")["records"]}
+        self.assertEqual(restored[("movie", 1)]["imdbId"], "tt0000001")
+        self.assertEqual(restored[("movie", 1)]["titles"]["en"], "One")
+
 
 class Topology(unittest.TestCase):
     def test_the_stage_owns_both_passes_and_the_merge(self):
