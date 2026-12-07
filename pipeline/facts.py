@@ -681,7 +681,9 @@ def scrape(keys, has_vector, directory, version, out, cache, pace=PACE, again=fr
         del fields[key]
     if listed:
         say(f"facts: asking {len(listed)} checkpointed titles again, as the change set lists them")
-    keep_empty = set(changed) | set(listed)
+    # Use the full revisited set (not only `listed`) so a resume after a mid-run failure still knows
+    # a revisited baseline title whose P4947/P4983 claim vanished must keep an empty checkpoint row.
+    keep_empty = set(changed) | (set(again) & set(requested))
     if fields:
         say(f"resuming from {len(fields)} checkpointed titles")
         types = {kind: [i for i in ids if f"{kind}:{i}" not in fields] for kind, ids in types.items()}
