@@ -76,13 +76,13 @@ printf '{"datasetVersion":"altered"}\n' > "$MANIFEST"
 mv "$ASSETS/$asset" "$ASSETS/dataset.meta.json.sha256-$(digest).bundle"
 run_verify && bad "altered manifest was accepted" || ok "altered manifest cannot reuse an old proof"
 
-rm -f "$ASSETS"/*; printf '{"datasetVersion":"old"}\n' > "$MANIFEST"
+rm -f "${ASSETS:?}"/*; printf '{"datasetVersion":"old"}\n' > "$MANIFEST"
 run_verify && bad "missing proofs were accepted" || ok "missing digest and fixed proofs are refused"
 
 write_proof "$asset" https://github.com/oxyc/den-dataset/.github/workflows/fork.yml@refs/heads/main
 run_verify && bad "wrong workflow identity was accepted" || ok "wrong workflow identity is refused"
 
-rm -f "$ASSETS"/*; write_proof dataset.meta.json.bundle
+rm -f "${ASSETS:?}"/*; write_proof dataset.meta.json.bundle
 FAKE_TRANSPORT_ERROR="$asset" run_verify && bad "transport failure downgraded to fixed proof" \
   || { grep -q 'transport failed' "$WORK/err" && ok "non-404 transport failure never falls back" || bad "transport failure reason missing"; }
 
@@ -101,18 +101,18 @@ legacy_manifest() {
 # A fixed-name bundle for an older manifest: cosign (the stub) rejects it for these bytes.
 stale_fixed_bundle() { printf '%s %s %s\n' "0000" "$identity" "$issuer" > "$ASSETS/dataset.meta.json.bundle"; }
 
-rm -f "$ASSETS"/*; legacy_manifest; stale_fixed_bundle
+rm -f "${ASSETS:?}"/*; legacy_manifest; stale_fixed_bundle
 if run_verify && grep -q 'legacy ed25519 signature verifies' "$WORK/err"; then
   ok "legacy-signed manifest with a stale fixed bundle is accepted, loudly"
 else
   bad "legacy-signed manifest with a stale fixed bundle was refused: $(cat "$WORK/err")"
 fi
 
-rm -f "$ASSETS"/*; legacy_manifest
+rm -f "${ASSETS:?}"/*; legacy_manifest
 run_verify && ok "legacy-signed manifest with no proof at all is accepted" \
   || bad "legacy-signed manifest with no proof was refused: $(cat "$WORK/err")"
 
-rm -f "$ASSETS"/*; legacy_manifest; stale_fixed_bundle
+rm -f "${ASSETS:?}"/*; legacy_manifest; stale_fixed_bundle
 sed 's/"live"/"swapped"/' "$MANIFEST" > "$MANIFEST.tmp" && mv "$MANIFEST.tmp" "$MANIFEST"
 if run_verify; then
   bad "a manifest altered after signing was accepted"
@@ -123,11 +123,11 @@ else
 fi
 
 # An immutable proof that exists and fails is a refusal, never a downgrade to the legacy signature.
-rm -f "$ASSETS"/*; legacy_manifest
+rm -f "${ASSETS:?}"/*; legacy_manifest
 write_proof "dataset.meta.json.sha256-$(digest).bundle" https://github.com/oxyc/den-dataset/.github/workflows/fork.yml@refs/heads/main
 run_verify && bad "an invalid immutable proof downgraded to the legacy signature" || ok "invalid immutable proof never falls back to the legacy signature"
 
-rm -f "$ASSETS"/*; legacy_manifest; stale_fixed_bundle
+rm -f "${ASSETS:?}"/*; legacy_manifest; stale_fixed_bundle
 DEN_DATASET_PUBLIC_KEY="ed25519:$(printf '%032d' 0 | base64)" run_verify \
   && bad "a signature from a different key was accepted" || ok "legacy signature from a key other than the pinned one is refused"
 
