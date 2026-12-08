@@ -240,10 +240,12 @@ def answered():
     return " ".join(f"{name}={count}" for name, count in sorted(wd.ANSWERED.items())) or "none yet"
 
 
-def scrape_batches(fields, types, cache, pace, checkpointed, resolved=None, excluded=None):
+def scrape_batches(fields, types, cache, pace, checkpointed, resolved=None, excluded=None, keep_empty=frozenset()):
     """Fill `fields` batch by batch, calling `checkpointed` after each. Returns how many ids it skipped.
 
-    A contested title is asked about its chosen item alone (`excluded`), and its row records the choice."""
+    A contested title is asked about its chosen item alone (`excluded`), and its row records the choice. A title
+    in `keep_empty` was already checkpointed and retains an empty row when Wikidata no longer links an item to
+    its TMDB id, so a published corpus title never disappears from `facts` on revisit."""
     resolved, excluded = resolved or {}, excluded or {}
     total = sum(len(ids) for ids in types.values())
     done = skipped = 0
@@ -277,6 +279,13 @@ def scrape_batches(fields, types, cache, pace, checkpointed, resolved=None, excl
                     chosen = wikidata.provenance(resolved.get(f"{kind}:{tmdb_id}"))
                     if chosen:
                         fields.setdefault(f"{kind}:{tmdb_id}", {}).update(chosen)
+                # A previously checkpointed (published) title whose Wikidata TMDB-id claim was later removed
+                # keeps an empty row so facts, corpus, and store row counts stay aligned until a later revisit
+                # finds a restored claim. Only written here, after every query in the batch succeeded.
+                for tmdb_id in batch:
+                    key = f"{kind}:{tmdb_id}"
+                    if key in keep_empty and key not in fields:
+                        fields[key] = {name: [] for name in BACKFILLED}
             except (wikidata.WikidataError, http.HTTPError) as failure:
                 for tmdb_id in batch:
                     fields.pop(f"{kind}:{tmdb_id}", None)
@@ -672,15 +681,19 @@ def scrape(keys, has_vector, directory, version, out, cache, pace=PACE, again=fr
         del fields[key]
     if listed:
         say(f"facts: asking {len(listed)} checkpointed titles again, as the change set lists them")
+    # Use the full revisited set (not only `listed`) so a resume after a mid-run failure still knows
+    # a revisited baseline title whose P4947/P4983 claim vanished must keep an empty checkpoint row.
+    keep_empty = set(changed) | (set(again) & set(requested))
     if fields:
         say(f"resuming from {len(fields)} checkpointed titles")
         types = {kind: [i for i in ids if f"{kind}:{i}" not in fields] for kind, ids in types.items()}
     fresh = {kind: [i for i in ids if f"{kind}:{i}" in again] for kind, ids in types.items()}
     types = {kind: [i for i in ids if f"{kind}:{i}" not in again] for kind, ids in types.items()}
-    skipped = scrape_batches(fields, types, cache, pace, lambda: save(fields_path, fields), resolved, excluded)
+    skipped = scrape_batches(fields, types, cache, pace, lambda: save(fields_path, fields),
+                             resolved, excluded, keep_empty=keep_empty)
     if any(fresh.values()):
-        skipped += scrape_batches(fields, fresh, refresh.Fresh(cache, refresh.FRESH_WINDOW) if cache is not None else None, pace,
-                                  lambda: save(fields_path, fields), resolved, excluded)
+        skipped += scrape_batches(fields, fresh, refresh.Fresh(cache, refresh.FRESH_WINDOW) if cache is not None else None,
+                                  pace, lambda: save(fields_path, fields), resolved, excluded, keep_empty=keep_empty)
     refresh_collapsed_franchises(fields, cache, lambda: save(fields_path, fields), excluded)
     backfill_properties(fields, cache, lambda: save(fields_path, fields), pace, excluded)
 
