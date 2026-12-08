@@ -114,8 +114,9 @@ boot_embed() {
   # /embed 500s, so a health gate would wave a completely broken container straight through. The first
   # request also loads a 555 MB model, hence the patience.
   for _ in $(seq 1 40); do
-    if curl -fsS -m 20 -H 'content-type: application/json' \
-         -d '{"text":"corpus embed readiness probe"}' "$DEN_EMBED_URL/embed" 2>/dev/null | grep -q '"dims"'; then
+    probe=$(curl -fsS -m 20 -H 'content-type: application/json' \
+      -d '{"text":"corpus embed readiness probe"}' "$DEN_EMBED_URL/embed" 2>/dev/null) || probe=""
+    if grep -q '"dims"' <<< "$probe"; then
       return 0
     fi
     sleep 3

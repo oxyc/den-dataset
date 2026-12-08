@@ -1228,7 +1228,7 @@ if [ "${DEN_PUBLISH_VIA:-script}" = "script" ]; then
     ARTIFACT="$WORK/artifact"
     mkdir -p "$ARTIFACT"
     cp "$DIR"/den-*.store "$DIR/embed-canary.json" "$DIR/dataset.meta.json" "$DIR/checked.json" "$ARTIFACT/"
-    cp -r "$DIR/bundle" "$ARTIFACT/"
+    cp -R "$DIR/bundle" "$ARTIFACT/"
   }
   run_checked() { PATH="$BIN:$PATH" bash "$PUBLISH" "$ARTIFACT" --checked > "$WORK/out.log" 2> "$WORK/err.log"; }
   run_checked_keyless() { PATH="$BIN:$PATH" bash "$PUBLISH" "$ARTIFACT" --checked --keyless > "$WORK/out.log" 2> "$WORK/err.log"; }
