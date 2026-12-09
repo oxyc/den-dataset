@@ -6,7 +6,7 @@
 
 The store (den-spec `wire/store-v1`) holds what the per-blob artifacts used to: facts, labels, cards,
 facets, rail facets, the entity table, alias titles, and both vector matrices as sections. So `data-latest`
-publishes `den-<ver>.store` and `dataset.meta.json`, and nothing else (oxyc/den#113).
+publishes `den-<ver>.store` and `dataset.meta.json`, and nothing else.
 
 The keys have to be pruned HERE rather than never written, because the producers that write them are still
 the producers that build the store's INPUTS: the finalize stage writes `labels-t02.json` and declares it in
@@ -27,7 +27,7 @@ Keys that are not blob claims are left alone: `datasetVersion`, `taxonomyVersion
 
 `storeInputs` is the one to be careful with: it is `build_store.py`'s record of what it read, and it is
 the ONLY thing holding the store's (unpublished, undeclared) inputs to a producer — so a shape that made
-the suffix rule drop it would reopen oxyc/den#113's gap silently. It is a list under a name ending in
+the suffix rule drop it would reopen the store-only cutover's gap silently. It is a list under a name ending in
 none of BLOB_SUFFIXES, which is why it survives; `prune_manifest_test.py` pins that.
 
 The corpus is not in here at all — it

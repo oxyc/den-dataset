@@ -243,9 +243,9 @@ between vectors from different ones, and nothing about the result looks wrong wh
 oxyc/den-dataset#21 was a corpus half-embedded by two den-embed builds, measured at 6.3/10 top-10 overlap,
 found by hand months later.
 
-**1. The same image, on an AVX2 host** — the digest the box serves (`DEN_EMBED_IMAGE`), at
+**1. The same image, on an AVX2 host** — the digest the serving den-embed runs (`DEN_EMBED_IMAGE`), at
 `MAX_TOKENS=1024`. ONNX Runtime picks its kernels from the CPU's flags, so the host's instruction set is part
-of the space. The box's Intel CPU and a hosted runner's AMD EPYC 7763 (both AVX2 only) return
+of the space. A serving host's Intel CPU and a hosted runner's AMD EPYC 7763 (both AVX2 only) return
 byte-identical vectors (24/24, #27). An AMD EPYC 9V74 or 9V45 runner (AVX-512, VNNI) moves every vector,
 cosine 0.979 — measured 2026-10-11 after four dailies the canary refused. Hosted runners come in several
 kinds and take no CPU request, so the daily job hands the day to a new run (up to six tries, then the day is
@@ -281,29 +281,30 @@ loses half its plot prose. This setting is what has actually caused a space diff
 times it was first diagnosed as something else (an instruction set, then a thread pool). A comparison
 against a container at the image's default cap is comparing caps.
 
-**den-embed is held on the box** (`/etc/den/hold/den-embed`), so the daily `den-update` never moves it. Moving
-it is a corpus decision: re-embed, then `den-update den-embed`, then point `DEN_EMBED_IMAGE` at the new digest.
+**Pin the den-embed image on the host that runs it** (hold it, so an automatic image updater never moves it).
+Moving it is a corpus decision: re-embed, then update the image on that host, then point `DEN_EMBED_IMAGE` at the
+new digest.
 
-**Embedding on the box instead**, when the job's container cannot: write the documents here, embed there,
-bring the vectors back.
+**Embedding on the host running den-embed instead**, when the job's container cannot: write the documents here,
+embed there, bring the vectors back.
 
 ```sh
 ./den stage embed --out-dir out --dump-docs out/docs.jsonl
-#    Copy docs.jsonl, pipeline/embed_docs.py, pipeline/embed_canary.py and data/embed-canary.json into
-#    the container's /tmp (`ssh root@pve 'incus exec den -- tee /tmp/<name>' < <file>`), then:
-ssh root@pve 'incus exec den -- podman run --rm --network den \
+#    Copy docs.jsonl, pipeline/embed_docs.py, pipeline/embed_canary.py and data/embed-canary.json to the
+#    host running den-embed (any file copy works), then run, on that host, in a container that can reach it:
+podman run --rm --network <network-of-den-embed> \
     -v /tmp/embed_docs.py:/embed_docs.py:ro -v /tmp/embed_canary.py:/embed_canary.py:ro \
-    -v /tmp/embed-canary.json:/canary.json:ro -v /tmp/box:/w:z \
+    -v /tmp/embed-canary.json:/canary.json:ro -v /tmp/host-embed:/w:z \
     docker.io/library/python:3.12-slim python /embed_docs.py \
-        --docs /w/docs.jsonl --out-dir /w/out --url http://den-embed:8080 --canary /canary.json'
-python3 pipeline/import_box_vectors.py --vectors box/vectors.jsonl --labels out/genres-moods.json \
-    --out-dir out/index --embed-space box/embedding-space.json \
+        --docs /w/docs.jsonl --out-dir /w/out --url http://den-embed:8080 --canary /canary.json
+#    Copy /tmp/host-embed/out back here as host-embed/, then:
+python3 pipeline/import_box_vectors.py --vectors host-embed/vectors.jsonl --labels out/genres-moods.json \
+    --out-dir out/index --embed-space host-embed/embedding-space.json \
     --embedder-health '{"model":"bge-m3","dims":1024,"vector_epoch":1,"runtime":"…","max_tokens":1024}'
 ```
 
-A `&` or redirect inside `ssh root@pve 'incus exec den -- …'` binds to the **host** shell, not the
-container. Put backgrounding in a script inside the container; a second accidental launch halves throughput,
-since den-embed serialises on one model lock.
+If you start the embed in the background on that host, put the backgrounding in a script there: a second
+accidental launch halves throughput, since den-embed serialises on one model lock.
 
 **What the embed stage refuses.** It composes from `genres-moods.json`, so a title with no genres & moods is
 skipped as `missingLabel`. A title whose genres & moods changed keeps its old vector until

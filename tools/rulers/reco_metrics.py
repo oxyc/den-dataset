@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The offline ranking metrics `score_reco.py` scores a recommendation change with.
 
-They were written against oxyc/den's `RecoEval.swift`, which no longer exists — so this is the
+They were written against the app's `RecoEval.swift`, which no longer exists — so this is the
 only implementation of them, and these are decisions rather than a mirror of one. Each is a place
 a rewrite drifts without failing, which is why `reco_metrics_test.py` pins every one:
 

@@ -38,7 +38,7 @@ blob is kept for stateless resume, while the serving blob removes the fitted plo
 its sha becomes the other half of `datasetVersion`.
 
 **There is no `labels-t02.json.gz`.** It was the precompressed copy den-atlas served to clients sending
-`Accept-Encoding: gzip`, and that stopped when the blobs were retired for the store (oxyc/den#113):
+`Accept-Encoding: gzip`, and that stopped when the blobs were retired for the store:
 `prune_manifest.py` drops every `*GzFile` key, so the release has not named it since, and no reader in
 this repo, in den-atlas or in the box's sync looks for it. It went on being written anyway — 11 MB per
 run into the out-dir, for nobody. `labelsGzFile` stays in `OWNED` so a rewrite over an older manifest

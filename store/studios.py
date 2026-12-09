@@ -1,7 +1,7 @@
 """Iconic studios: the curated list in `data/iconic-studios.json`, written beside the `companies` column.
 
 den-spec `wire/store-v2.md` § "Iconic studios". `companies` already says which production companies each
-title credits; these sections say which of those companies are a taste in themselves (oxyc/den#132), so a
+title credits; these sections say which of those companies are a taste in themselves, so a
 reader links them and gives them a row with no second source to fetch.
 
 One studio is often several Wikidata items: a TV arm, a renamed item, a duplicate. The file groups them

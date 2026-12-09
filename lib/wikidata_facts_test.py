@@ -206,7 +206,7 @@ class ImdbIds(unittest.TestCase):
 
 
 class People(unittest.TestCase):
-    """A person's traits (oxyc/den#136), as WDQS answers `people_query`."""
+    """A person's traits, as WDQS answers `people_query`."""
 
     def row(self, qid, prop, value, prec=None):
         out = {"item": ENTITY + qid, "p": prop, "v": value}

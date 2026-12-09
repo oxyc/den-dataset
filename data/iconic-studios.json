@@ -1,12 +1,12 @@
 {
   "_": [
     "Production companies whose name on a title tells a viewer something about its taste: a house style, or a",
-    "curation people browse by (oxyc/den#132). The store build writes this list beside the per-title",
+    "curation people browse by. The store build writes this list beside the per-title",
     "`companies` column (store/studios.py), so a reader knows which studios to link and give a row.",
     "",
     "Kept by hand because no measure finds them all. Plot similarity and shared makers catch the animation",
     "houses, but score A24, Searchlight, Focus, Neon and Annapurna the same as Universal: those labels share",
-    "a sensibility, not stories or people. See the measurement on oxyc/den#132.",
+    "a sensibility, not stories or people.",
     "",
     "Left out on purpose: distributors, financiers and holding companies (Warner Bros., StudioCanal, The Walt",
     "Disney Company); IP owners, which the franchise rows cover (Hasbro, Lego); and one director's or star's",

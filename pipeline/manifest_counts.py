@@ -62,7 +62,7 @@ STORE_MAGIC = b"DENSTOR1"
 FACETS_MAGIC = b"DFI2"
 
 # Coverage is a blob's records as a share of the largest published one. It used to be measured against the
-# labels; `data-latest` stopped publishing them (oxyc/den#113 — the store carries what they held), and a
+# labels; `data-latest` stopped publishing them (the store carries what they held), and a
 # denominator no manifest names is a guard that returns nothing and says nothing, which is the shape of
 # every failure in this file's docstring. So it is the store.
 #

@@ -11,8 +11,8 @@ asks whether the right number of records arrived in the right shape; this asks w
 
 ## Why it lives here now
 
-It was `ShippedDatasetEvalTests` in the tvOS app, scoring the 45.8 MB index that app bundled. Phase 2 of
-oxyc/den#113 deletes that bundle, and the test would have died with it — the one quality signal in the
+It was `ShippedDatasetEvalTests` in the tvOS app, scoring the 45.8 MB index that app bundled. Removing
+that bundle from the app would have deleted it, and the test would have died with it — the one quality signal in the
 whole system, lost as a side effect of a delivery change.
 
 Here it runs against the labels as published, in the repo that produces them, so a classifier or prompt

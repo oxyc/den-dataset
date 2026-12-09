@@ -457,7 +457,7 @@ else
 fi
 teardown
 
-# --- signing (oxyc/den#127) -----------------------------------------------------------------------------
+# --- signing -----------------------------------------------------------------------------
 #
 # Every publish went out unsigned, silently. With no key the publish is now refused, and only an explicit
 # `--unsigned` lets one through.
@@ -807,7 +807,7 @@ teardown
 
 # --- a store built from an input that has since changed ----------------------------------------------
 #
-# The gap the store's input record closes (oxyc/den#113). `data-latest` carries one blob, so the manifest
+# The gap the store's input record closes. `data-latest` carries one blob, so the manifest
 # names one blob, so the ownership guard checks one blob — while the labels, vectors, metadata, facts and
 # corpus the store is BUILT from are still produced and no longer declared. Re-run the labelling producer,
 # rebuild nothing, publish: the store is a generation behind a file sitting in the same directory, and

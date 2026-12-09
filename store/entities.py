@@ -12,7 +12,7 @@ from collections import defaultdict
 from .format import I32_NONE, U32_NONE
 from .facts import ENTITY_LISTS, MAKER_FIELDS, PRECISION, PRECISION_NONE, SOURCE_LISTS
 
-#: A person's traits that name an item (oxyc/den#136), entity-table field -> section base name.
+#: A person's traits that name an item, entity-table field -> section base name.
 TRAIT_LISTS = {"gender": "ent_gender", "citizenship": "ent_citizen", "occupation": "ent_occupation"}
 #: A person's dates, entity-table field -> section name; the precision is `<name>_prec`.
 TRAIT_DATES = {"born": "ent_born", "died": "ent_died"}
@@ -179,7 +179,7 @@ class Entities:
             # IMDb's person id (Wikidata P345), for joining IMDb's own principals at run time. A join key
             # only: the Q-id stays the id anything public addresses an entity by.
             ent_imdb.append(strings.id(person_imdb_id(ent.get("imdbId"))))
-            # A person's traits as Wikidata states them (oxyc/den#136): the items as entity ids, which
+            # A person's traits as Wikidata states them: the items as entity ids, which
             # `trait_qids` put in the index, and the dates as `released` stores a date.
             for field in TRAIT_LISTS:
                 trait_lists[field].append([self._index[int(q[1:])] for q in ent.get(field) or []])

@@ -15,7 +15,7 @@ The coverage figures beside each spec were measured on this corpus, and they are
 obvious-looking properties are absent: P1080 narrative universe scored 0%. P155/P156 sequel order was left
 out at 8% as a ranking signal and is in now as franchise evidence, with P8345 and P674 (oxyc/den-atlas#92):
 over the 2,000 most-voted titles it links 633, 314 of them to a sequel no P179 series names.
-Awards (P166, P1411) were left out at an earlier 11% and are in now, at 17.2% (oxyc/den#135).
+Awards (P166, P1411) were left out at an earlier 11% and are in now, at 17.2%.
 """
 import collections
 import json
@@ -723,7 +723,7 @@ def imdb_ids(qids, cache=None, batch=500):
     return out
 
 
-#: A person's traits (oxyc/den#136), each as Wikidata states it at best rank: sex or gender (P21),
+#: A person's traits, each as Wikidata states it at best rank: sex or gender (P21),
 #: country of citizenship (P27) and occupation (P106) as the items it names, and the dates of birth (P569)
 #: and death (P570) with their precision. Nothing is inferred — not a gender from a name, not a nationality
 #: from a birthplace — so a person Wikidata says nothing about has no traits.
