@@ -52,10 +52,10 @@ def title_imdb_id(raw):
     arrive carrying a person (`nm19818812`) or an event (`ev0000003`). Two rows do. Stored, they read as a
     title id to anything that trusts the column.
 
-    That column is now a JOIN KEY: den-atlas ranks browse rows by joining IMDb's public `title.ratings`
-    on it, so a wrong-namespace id is a row that can never match and is indistinguishable from a title
-    IMDb has no rating for. A prefix check is the whole fix, and it belongs here rather than in the
-    reader, because every reader would otherwise have to repeat it.
+    That column is a JOIN KEY: readers answer a request for an IMDb id and look titles up by it, so a
+    wrong-namespace id is a row that can never match and is indistinguishable from a title with no IMDb
+    id. A prefix check is the whole fix, and it belongs here rather than in the reader, because every
+    reader would otherwise have to repeat it.
     """
     if isinstance(raw, list):
         raw = raw[0] if raw else None

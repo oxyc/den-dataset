@@ -593,6 +593,10 @@ class StampsTheManifest(unittest.TestCase):
             self.assertEqual(stamped["storeBytes"], len(blob))
             self.assertEqual(stamped["storeSha256"], hashlib.sha256(blob).hexdigest())
             self.assertEqual(stamped["storeSections"], list(build_store_module().PROVENANCE))
+            licence = stamped["licence"]
+            self.assertEqual(licence["store"], "CC-BY-SA-4.0")
+            self.assertEqual(list(licence["sections"]), stamped["storeSections"], "one licence per section")
+            self.assertFalse([k for k in licence if k.endswith("Sha256")], "the signature covers those")
             self.assertEqual(
                 stamped["labelsFile"], "labels.json", "stamping must not drop the keys already there"
             )
@@ -966,6 +970,39 @@ class EverySectionDeclaresWhereItsBytesCameFrom(StoreFixture, unittest.TestCase)
             "the sections in the built store and the sections PROVENANCE declares have diverged. A "
             "section with no entry is a column nothing reviewed; an entry with no section is a table "
             "describing a store that does not exist.")
+
+    def test_the_movielens_ruler_reaches_no_release(self):
+        """`data/eval/reco-cases.json` is MovieLens-derived: research use, redistributable only under
+        GroupLens's terms, never in a release (`data/eval/LICENSE-movielens.md`). A release is the store
+        writer's output plus what the publisher uploads, so neither may name the file; only the scoring
+        tools under `tools/rulers/` read it."""
+        root = os.path.dirname(HERE)
+        names = [os.path.join(root, "pipeline", "build_store.py"), os.path.join(root, "pipeline", "publish.py"),
+                 os.path.join(root, "pipeline", "publish-dataset.sh")]
+        names += [os.path.join(root, "store", f) for f in os.listdir(os.path.join(root, "store"))
+                  if f.endswith(".py") and not f.endswith("_test.py")]
+        for path in names:
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertNotIn("reco-cases", text, f"{os.path.relpath(path, root)} names the MovieLens ruler")
+        with open(os.path.join(root, "data", "eval", "LICENSE-movielens.md"), encoding="utf-8") as fh:
+            self.assertIn("GroupLens", fh.read(), "the ruler is kept only with its terms")
+
+    def test_every_section_has_a_licence_and_text_derived_ones_are_share_alike(self):
+        """The manifest's per-section licence is read off `PROVENANCE`, so a new source with no licence is
+        a KeyError here rather than a section released under nothing — and nothing derived from Wikipedia
+        text can be listed as more permissive than CC BY-SA."""
+        mod = build_store_module()
+        self.assertEqual(set(mod.PROVENANCE.values()) - set(mod.LICENCE_BY_SOURCE), set())
+        record = mod.licence_record(list(mod.PROVENANCE))
+        self.assertEqual(record["store"], "CC-BY-SA-4.0")
+        for name, source in mod.PROVENANCE.items():
+            if source in ("wikipedia", "llm"):
+                self.assertEqual(record["sections"][name], "CC-BY-SA-4.0", name)
+        for name in ("vec_plot", "vec_premise", "premise_tag_v", "primary_genre", "mood_v", "facet_v"):
+            self.assertEqual(record["sections"][name], "CC-BY-SA-4.0", name)
+        self.assertEqual(record["sections"]["card_title"], "CC0-1.0")
+        self.assertIn("Wikipedia contributors", record["attribution"])
 
     def test_an_optional_group_may_be_wholly_absent_but_not_partial(self):
         mod = build_store_module()
@@ -1603,9 +1640,8 @@ class OnlyATitleIdReachesTheImdbColumn(unittest.TestCase):
     """IMDb's id space is namespaced by prefix and Wikidata's P345 is not checked against it.
 
     Two corpus rows carry an id from the wrong namespace — `ev0000003` (an event) and `nm19818812` (a
-    person) — and stored verbatim they read as title ids. den-atlas now joins IMDb's public
-    `title.ratings` on this column to rank browse rows, so a wrong-namespace id is a row that can never
-    match and cannot be told apart from a title IMDb has no rating for.
+    person) — and stored verbatim they read as title ids. The column is a join key, so a wrong-namespace
+    id is a row that can never match and cannot be told apart from a title with no IMDb id.
     """
 
     def test_a_person_or_event_id_is_not_a_title_id(self):

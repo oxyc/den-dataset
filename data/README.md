@@ -73,7 +73,7 @@ an article is season one.
 ## `eval/` — the rulers
 
 **Co-rating** (`reco-cases.json`): MovieLens ml-32m nPMI pairs, covering 86.5% of shipped movies and no
-series (ml-32m has no TV). Eval-only under MovieLens's research licence; never bundled into a release.
+series (ml-32m has no TV). Eval-only under MovieLens's research licence (the terms and citation are in `eval/LICENSE-movielens.md`); never bundled into a release.
 
 **Premise triplets** (`triplets-*.json`): an anchor, a positive and a hard negative. Two titles share a
 premise when a viewer would say the same "it's the one where ___" for both — the story engine, not the

@@ -33,7 +33,7 @@ service (bge-m3, 1024-dim int8).
 | [`docs/MODEL-COSTS.md`](docs/MODEL-COSTS.md) | what each paid model step costs, measured runs, and why each model was chosen |
 | [`docs/FACETS-V2.md`](docs/FACETS-V2.md) | the classify pass: what it asks, how it is run and audited, what may be published |
 | [`data/README.md`](data/README.md) | the committed inputs: tags, vocabularies, evaluation rulers |
-| [`LICENSES.md`](LICENSES.md) | licences per asset — the code is MIT, the source text is not |
+| [`LICENSES.md`](LICENSES.md) | licences per asset — the code is MIT; the published store is CC BY-SA 4.0 (it carries data derived from Wikipedia text), with a licence per section |
 
 ## What is published
 
@@ -44,7 +44,7 @@ sit beside it.
 | asset | what it is |
 |---|---|
 | `den-<ver>.store` | everything den-atlas reads — facts, genres & moods, cards, facets, the entity table, alias titles and both vector matrices — 47,618 rows, 133 MB, mmapped |
-| `dataset.meta.json` | version, embedder, dims, quantization, and the store's name, hash, size and row count |
+| `dataset.meta.json` | version, embedder, dims, quantization, the store's name, hash, size and row count, and its `licence`: CC BY-SA 4.0 overall, a licence per section, and the Wikipedia attribution |
 | `dataset.meta.json.sha256-<manifest-sha256>.bundle` | immutable Sigstore proof for those exact raw manifest bytes, from `daily.yml` on this repository's `main` branch |
 
 Consumers hash the raw manifest before parsing it, fetch the proof named by that digest, and pin the

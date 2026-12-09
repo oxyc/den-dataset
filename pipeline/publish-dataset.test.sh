@@ -160,6 +160,14 @@ case "$2" in
     done
     exit 0 ;;
   create) exit 0 ;;
+  edit)
+    # The release notes, kept so a case can read what the page would say.
+    prev=""
+    for a in "$@"; do
+      [ "$prev" = "--notes-file" ] && cp "$a" "$RELEASE_ASSETS/.notes"
+      prev="$a"
+    done
+    exit 0 ;;
 esac
 exit 0
 STUB
@@ -407,6 +415,9 @@ if run_publish; then
   signature_verifies "$DIR/dataset.meta.json" \
     && ok "the meta it publishes carries a signature that verifies against the key" \
     || bad "the published meta is unsigned, or its signature does not verify"
+  grep -q "CC BY-SA 4.0" "$RELEASE_ASSETS/.notes" && grep -q "Wikipedia contributors" "$RELEASE_ASSETS/.notes" \
+    && ok "the release notes carry the licence and the Wikipedia attribution" \
+    || bad "the release notes lack the licence or the Wikipedia attribution"
   # oxyc/den-dataset#27: what the next daily run starts from, on its own release.
   grep -qx corpus.jsonl.gz "$UPLOADS.corpus-aaaaaaaaaaaa" 2>/dev/null \
     && grep -qx bundle.json "$UPLOADS.corpus-aaaaaaaaaaaa" \

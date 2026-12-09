@@ -118,10 +118,10 @@ class Cards:
         # a vendor's content; the enriched batches it was read from are TMDB Content
         # outright, so dropping the column drops the last TMDB artifact this writer touched.
         #
-        # It is not a signal lost, it is a signal moved: den-atlas joins IMDb's own public
-        # `title.ratings.tsv.gz` on the `imdb` column at load and refreshes it daily, which covers 99.9% of
-        # the corpus against this column's 99.85%, correlates with it at Spearman 0.85, and is FRESHER than
-        # a number frozen at build time. It also brings an average rating, which no store ever carried.
+        # It is not a signal lost, it is a signal moved: den-atlas reads vote counts at run time, asking
+        # TMDB through den-edge's proxy and keeping them in its own cache under TMDB's caching terms, so the
+        # number is fresher than one frozen at build time. It joins no IMDb dataset: IMDb's licence rules
+        # that out (LICENSES.md).
         #
         # What the reader must have first, and does: a missing column here used to mean every browse row
         # sorted by tmdbId with nothing logged — *La Job* (tv:5) beside *Game of Thrones*, which is
