@@ -149,6 +149,12 @@ class PruneManifest(unittest.TestCase):
         after = pruned({**LIVE, "storeInputs": record})
         self.assertEqual(after.get("storeInputs"), record)
 
+    def test_the_licence_record_survives(self):
+        """`licence` says what the published store may be reused under. Nothing about it is shaped like a
+        per-blob claim, and a rename that made it so would prune the licence out of every release."""
+        record = {"store": "CC-BY-SA-4.0", "sections": {"keys": "CC0-1.0"}, "attribution": "x"}
+        self.assertEqual(pruned({**LIVE, "licence": record}).get("licence"), record)
+
     def test_an_already_pruned_manifest_is_unchanged(self):
         """Every publish prunes. The second one must be a no-op, not a slow erosion of the descriptor."""
         once = pruned(LIVE)

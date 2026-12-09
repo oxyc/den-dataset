@@ -22,12 +22,12 @@ from . import (aliases, awards, cards, entities, facets, facts, fan_picks, forma
 from .inputs import corpus_rows, labels_by_key, read_json
 
 
-def run(args, inputs, prose_check, provenance_check):
+def run(args, inputs, prose_check, provenance_check, licence_record):
     """Build the store named by `args.out`.
 
     `prose_check` and `provenance_check` are the publication guards, passed in rather than imported:
     they refuse on tables that belong to the command line, and a test reaches a guard by replacing one
-    of those tables on that module.
+    of those tables on that module. `licence_record` reads the same table, for the manifest's `licence`.
     """
     print("reading the corpus …", file=sys.stderr)
     rows = {r["key"]: r for r in corpus_rows(args.corpus)}
@@ -260,6 +260,9 @@ def run(args, inputs, prose_check, provenance_check):
         # intentionally tolerate optional sections for old stores; a new publish silently losing one is a
         # different event, and the manifest is the cheap comparison after the transition publish.
         meta["storeSections"] = list(sec.order)
+        # Which licence each of those sections is released under, and the attribution CC BY-SA asks for.
+        # Additive and no `File`/`Sha256`/`Bytes` name, so the prune carries it and the signature ignores it.
+        meta["licence"] = licence_record(sec.order)
         # WHAT IT WAS BUILT FROM, in the manifest rather than in the store or a sidecar.
         #
         # In the store would change den-spec `wire/store-v1.md`, the committed fixture and both readers —

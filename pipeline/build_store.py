@@ -77,7 +77,7 @@ from store.inputs import (INPUT_ARGS, build_inputs, input_digest,  # noqa: E402
 #:   ours       — this pipeline's own bookkeeping: offsets, indices, counts, controlled vocabularies
 #:   identifier — an id rather than content: the TMDB key, the IMDb id, a TMDB person id
 #:   public_authority — redistributable factual classifications issued by a public authority
-#:   tmdb       — TMDB CONTENT, which is what #118 is removing
+#:   tmdb       — TMDB CONTENT, which TMDB's terms do not let a public release redistribute
 #:   imdb       — IMDb's dataset CONTENT: vote counts, ratings. Nothing here reads them, and IMDb's
 #:                licence rules out a public database, so they may never ship. Not the `imdb` SECTION,
 #:                which is the id (Wikidata's P345) — an `identifier`.
@@ -244,6 +244,47 @@ VENDOR_ALLOWED = set()
 MAX_STRING_BYTES = 260
 
 
+#: The licence each source's sections are released under (SPDX ids; LICENSES.md has the reasoning). Wikipedia
+#: text and everything a model derived from it are CC BY-SA 4.0, which is why the store as a whole is.
+#: `public_authority` has no single id: each classification record keeps its own licence, named in
+#: `maturity-sources.json`.
+LICENCE_BY_SOURCE = {
+    "wikidata": "CC0-1.0",
+    "identifier": "CC0-1.0",
+    "ours": "MIT",
+    "wikipedia": "CC-BY-SA-4.0",
+    "llm": "CC-BY-SA-4.0",
+    "public_authority": "per-source (CC-BY-4.0 or SODL-1.0)",
+}
+
+#: The licence of the published store as a whole.
+STORE_LICENCE = "CC-BY-SA-4.0"
+
+#: The statement CC BY-SA 4.0 asks for wherever the derived sections are shown. den-atlas credits the same
+#: sentence in its manifest's `denAttribution`.
+LICENCE_ATTRIBUTION = (
+    "Discovery data (subgenres, moods, and “more like this”) is derived from Wikipedia article text by "
+    "Wikipedia contributors (https://en.wikipedia.org), used under CC BY-SA 4.0 "
+    "(https://creativecommons.org/licenses/by-sa/4.0/) and modified: the plot and premise vectors, premise "
+    "tags and concepts, and genre, mood and facet labels were computed from that text by language models. "
+    "Facts from Wikidata are CC0."
+)
+
+
+def licence_record(names):
+    """The manifest's `licence` object for a store holding the sections `names`.
+
+    Derived from `PROVENANCE`, so a section's licence cannot drift from the source it declares. Keys carry no
+    `Sha256` suffix: the manifest signature covers every top-level one.
+    """
+    return {
+        "store": STORE_LICENCE,
+        "code": "MIT",
+        "sections": {name: LICENCE_BY_SOURCE[PROVENANCE[name]] for name in names},
+        "attribution": LICENCE_ATTRIBUTION,
+    }
+
+
 def check_provenance(names):
     """Refuse a store whose sections are not exactly the ones `PROVENANCE` declares.
 
@@ -359,7 +400,7 @@ def main():
     # inputs to throw the answer away would slow every fixture build for nothing.
     inputs = build_inputs(args) if args.stamp_meta else None
 
-    build.run(args, inputs, prose_in_the_dictionary, check_provenance)
+    build.run(args, inputs, prose_in_the_dictionary, check_provenance, licence_record)
 
 
 if __name__ == "__main__":

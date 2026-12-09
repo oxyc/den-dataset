@@ -247,9 +247,41 @@ for f in "${blobs[@]}"; do
 done
 echo "  $(basename "$meta")"
 
-# Create the release if it doesn't exist yet.
-[ "$check" -eq 1 ] || gh release view data-latest -R "$REPO" >/dev/null 2>&1 \
-  || gh release create data-latest -R "$REPO" --title "Dataset (latest)" --notes "The published Den dataset artifact — the den-<version>.store den-atlas mmaps, and the manifest describing it."
+# The release notes carry the licence, because the store is CC BY-SA 4.0 and a reader of the release page
+# should not have to open the manifest to learn that. The attribution sentence is the manifest's own
+# (`licence.attribution`, written by `build_store.py`) so the two cannot say different things; a manifest
+# with no `licence` yet still gets the notes, with the fixed statement.
+notes="$(mktemp)"
+python3 - "$meta" "$notes" <<'PY'
+import json, sys
+meta = json.load(open(sys.argv[1]))
+attribution = (meta.get("licence") or {}).get("attribution") or (
+    "Contains information derived from Wikipedia article text by Wikipedia contributors "
+    "(https://en.wikipedia.org), used under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) "
+    "and modified.")
+with open(sys.argv[2], "w") as out:
+    out.write(
+        "The published Den dataset artifact: the `den-<version>.store` den-atlas mmaps, and the manifest "
+        "describing it.\n\n"
+        "## Licence\n\n"
+        "The store as a whole is licensed **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/), "
+        "because it contains sections derived from Wikipedia article text. `dataset.meta.json` has a "
+        "`licence` object naming the licence of every section: Wikidata facts are CC0 1.0, this pipeline's "
+        "own bookkeeping is MIT, and the vectors, premise tags and concepts and the genre, mood and facet "
+        "labels derived from Wikipedia text are CC BY-SA 4.0. The code that produced it is MIT. "
+        "See `LICENSES.md`.\n\n"
+        "## Attribution\n\n" + attribution + "\n")
+PY
+if [ "$check" -ne 1 ]; then
+  # Create the release if it doesn't exist yet; edit its notes when it does, since the notes are written
+  # once at creation and the live release predates them.
+  if gh release view data-latest -R "$REPO" >/dev/null 2>&1; then
+    gh release edit data-latest -R "$REPO" --notes-file "$notes"
+  else
+    gh release create data-latest -R "$REPO" --title "Dataset (latest)" --notes-file "$notes"
+  fi
+fi
+rm -f "$notes"
 
 # Upload one asset with retries. A single multi-file `gh release upload` is all-or-nothing: if it dies partway
 # (the ~130 MB store is the usual culprit), it aborts and you can't tell what landed. Per-file keeps
