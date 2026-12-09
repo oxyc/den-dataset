@@ -30,7 +30,6 @@ are Wikidata. Licences per file are in [`LICENSES.md`](../LICENSES.md).
 | `franchise-display-names.json` | stable display names for production groups whose source labels or multinational credits cannot distinguish split lines; the franchise gate rejects unresolved duplicate names | by hand ([#177](https://github.com/oxyc/den-dataset/issues/177)) |
 | `wikidata-item-decisions.json` | which Wikidata item answers for a title whose TMDB id several items claim, where no rule decides | by hand |
 | `implementation-lineage.json` | the superseded source and input digests a paid classify shard may still be audited on, each with the reason its rows did not move | by hand, after reading the diff |
-| `classify-queue.json` | titles whose labels were not read from the plot the corpus now holds | derived |
 | `models.json` | which provider, model, mode and fallback answers each paid text step (`lib/llm.py`) | ours; `docs/OPERATE.md`, "Switching a model" |
 | `fan-picks-backfill.json` | fan-pick answers bought by hand for titles the primary model refused, with who answered; the daily job matches them into titles with no picks | `tools/fan_picks.py backfill` |
 | `fan-picks-reask.json` | the titles the full fan-picks run (oxyc/den-atlas#121) asked that are due a re-ask: not known to the model, or released within six months of the ask; keys, ask dates, the known flag and release dates | `tools/fan_picks.py reask-seed` over that run's answers |
@@ -64,8 +63,8 @@ half, below).
 
 The prose is not in git: Wikipedia text is CC BY-SA 4.0, and this repo's licence is MIT. The sidecar keeps
 what anything reads — `plotSHA` identifies the exact text a vector was built from, so drift can be checked
-without refetching. The old file is untracked rather than purged from history, because rewriting a public
-repo's history breaks every clone and quoted SHA while GitHub keeps the objects anyway.
+without refetching. The old prose file, and two files that carried TMDB vote counts, were removed from
+every commit on 2026-12-09; a clone made before that date carries the old history and must be made again.
 
 Plot lengths are heavily skewed: median ~2,500 characters, max 86,443 after the September re-ground. The
 tail is long-running series whose plot is a season-by-season recap, so the first 3,500 characters of such
