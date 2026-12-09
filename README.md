@@ -1,5 +1,24 @@
 # den-dataset
 
+Den is a film and series app for Apple TV, iPhone, iPad, the browser and smart TVs. It is a client for your own
+Stremio-compatible sources: Den ships no content and no sources, and plays only from the addons you configure.
+**den-dataset builds what Den searches and recommends from**: per-title facts, genres and moods, plot facets and
+vectors, published daily as one signed store for den-atlas to serve. It holds no media and no streams.
+
+| Repository | What it is |
+|---|---|
+| [den-edge](https://github.com/oxyc/den-edge) | Den Web (browser and smart-TV app) and the relay that syncs a household's encrypted library |
+| [den-hearth](https://github.com/oxyc/den-hearth) | the self-hosted media node: streams from your addons, trailers, subtitles, remux |
+| [den-atlas](https://github.com/oxyc/den-atlas) | the dataset addon: search, browse rows and "more like this" |
+| **den-dataset** (this one) | builds the discovery dataset den-atlas serves |
+| [den-core](https://github.com/oxyc/den-core) | the shared library and sync rules, in Rust, for the Apple apps and Den Web |
+| [den-spec](https://github.com/oxyc/den-spec) | the wire formats and test vectors the others are held to |
+| [den-mcp](https://github.com/oxyc/den-mcp) | the MCP server that lets an assistant search Den and, with consent, queue library changes |
+
+To work on it, see [CONTRIBUTING.md](CONTRIBUTING.md); to report a vulnerability, [SECURITY.md](SECURITY.md).
+
+## What is inside
+
 The producer of Den's discovery dataset: per-title facts, genres & moods, plot facets, and two vector
 indexes, built into one store that den-atlas serves. Plots come live from Wikipedia — the title's own
 English article first, then its own articles in other languages — facts from
