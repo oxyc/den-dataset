@@ -58,7 +58,7 @@ from store.inputs import (INPUT_ARGS, build_inputs, input_digest,  # noqa: E402
 # ---- where every section's bytes come from ---------------------------------------------------------
 #
 # The store is a PUBLIC release asset on a public repo, so publishing it is redistribution — see
-# LICENSES.md and oxyc/den#118. The count asserts in the writer hold each section against its source
+# LICENSES.md (the TMDB section). The count asserts in the writer hold each section against its source
 # artifact; until this table nothing held the SET of sections against anything, so a column carrying
 # vendor content could be added and would ship. "Someone will notice the new column" is the guard that
 # failed.
@@ -164,7 +164,7 @@ PROVENANCE = {
     "ent_alias_v": "wikidata", "ent_alias_o": "wikidata",
     # IMDb's person id as Wikidata states it (P345): an id, not IMDb's dataset content.
     "ent_imdb": "identifier",
-    # A person's P21, P569, P570, P27 and P106, as Wikidata states them (oxyc/den#136).
+    # A person's P21, P569, P570, P27 and P106, as Wikidata states them.
     "ent_gender_v": "wikidata", "ent_gender_o": "wikidata",
     "ent_citizen_v": "wikidata", "ent_citizen_o": "wikidata",
     "ent_occupation_v": "wikidata", "ent_occupation_o": "wikidata",
@@ -273,8 +273,8 @@ def check_provenance(names):
     if vendor - VENDOR_ALLOWED:
         sys.exit(f"provenance: {sorted(vendor - VENDOR_ALLOWED)} carries vendor content and is not in "
                  f"VENDOR_ALLOWED. The store is a public release asset, so shipping it redistributes "
-                 f"that content — see LICENSES.md and oxyc/den#118. Source it from Wikidata or "
-                 f"Wikipedia, or add it to the allowlist and say in #118 why it is there.")
+                 f"that content — see LICENSES.md. Source it from Wikidata or "
+                 f"Wikipedia, or add it to the allowlist and say in the change why it is there.")
     if VENDOR_ALLOWED - vendor:
         sys.exit(f"provenance: VENDOR_ALLOWED still permits {sorted(VENDOR_ALLOWED - vendor)}, which no "
                  f"section declares as vendor-sourced. Drop it from the allowlist — a permission for a "

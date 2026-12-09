@@ -613,7 +613,7 @@ NAMES = Artifact(
     required=False,
 )
 
-#: The only corpus artifact a release carries (oxyc/den#113). The publisher adds the tiny committed
+#: The only corpus artifact a release carries. The publisher adds the tiny committed
 #: known-answer canary that proves a query embedder can read this vector space.
 STORE = Artifact(
     name="store",

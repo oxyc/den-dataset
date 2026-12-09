@@ -28,7 +28,7 @@ built beside it, never to a tags file.
 
 Corpus vectors and live query vectors must be in the same **space**, and the known-answer canary
 (`data/embed-canary.json`) is what says they are — not a version string, and not a host. The same image at
-`MAX_TOKENS=1024` gives byte-identical vectors on the box and on a GitHub-hosted runner (#27), so the corpus
+`MAX_TOKENS=1024` gives byte-identical vectors on the serving host and on a GitHub-hosted runner (#27), so the corpus
 can be embedded in either. `docs/OPERATE.md` "The alignment rule" is the procedure; the live manifest's `embeddingSpace` is the current
 state.
 

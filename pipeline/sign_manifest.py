@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sign `dataset.meta.json` so a consumer can tell this dataset from a substituted one (oxyc/den#127).
+"""Sign `dataset.meta.json` so a consumer can tell this dataset from a substituted one.
 
     sign_manifest.py sign <meta.json>      # write `signature` into the meta
     sign_manifest.py verify <meta.json>    # check `signature` against the pinned public key
@@ -19,7 +19,7 @@ PKCS#8 PEM. This script only ever passes its PATH to openssl; it never reads the
 
 joined by "\\n", no trailing newline. The meta's `signature` is `ed25519:` + base64 of the 64-byte signature.
 
-Not the app's `den.dataset.v1` (`DatasetSignature.signingPayload` in oxyc/den). v1 signs five blob
+Not the app's `den.dataset.v1` (`DatasetSignature.signingPayload` in the app). v1 signs five blob
 checksums the release no longer carries and NOT `storeSha256` — and the store is now the whole dataset, so
 a v1 signature could not tell a swapped store from the real one. v2 signs every checksum the meta declares,
 whatever it is called, so a blob added later is covered without changing the format. The `field=` tags and

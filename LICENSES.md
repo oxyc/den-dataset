@@ -58,9 +58,9 @@ committed file's strings, already published in this repository.
 The store is a **public** release asset on a public repo, so "redistribute" is literal here. **It carries
 no TMDB-sourced column.** The only TMDB thing in it is the key's `tmdbId`, an identifier, which stays.
 
-The four that used to be there went in oxyc/den#118, and the live `data-latest` store is that rebuild — its
-manifest records `storeRebuild: "oxyc/den#118 — card_poster and votes removed, card_title/card_year from
-Wikidata"`:
+The four that used to be there were removed because the store is a public release asset and TMDB's terms forbid
+redistributing their data. The live `data-latest` store is that rebuild — its manifest records a `storeRebuild`
+reason saying that `card_poster` and `votes` were removed and `card_title`/`card_year` now come from Wikidata:
 
 | column | was | now |
 |---|---|---|
@@ -94,7 +94,7 @@ See `data/README.md`.
 A rating *score* is never published, and a durable artifact is the reason: den-atlas draws the same line
 at `src/recommend.rs`, which scrubs vote fields out of replay files because they belong in a live request
 or a bounded cache, not in something kept. `votes` was the one column on the wrong side of that line until
-oxyc/den#118 removed it.
+it was removed.
 
 ## IMDb, and popularity
 
@@ -102,8 +102,7 @@ IMDb's [non-commercial datasets](https://developer.imdb.com/non-commercial-datas
 personal, non-commercial use only and must not be used to build a database, and IMDb's help pages say that
 does not extend to public websites. Den publishes this dataset and serves a public site, so **this
 pipeline uses none of them** — admission is TMDB's count or Wikidata's Wikipedia count
-(`pipeline/floors.py`) — and den-atlas's run-time join of `title.ratings` is being removed on the same
-grounds. What the store ships is the
+(`pipeline/floors.py`). What the store ships is the
 **IMDb id** (99.96% of rows), and it ships as a Wikidata fact — P345, CC0 — like every other identifier
 here. Popularity, where a reader needs it, comes from TMDB at run time under TMDB's caching terms.
 

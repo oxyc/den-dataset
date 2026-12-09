@@ -96,7 +96,7 @@ PRODUCERS["embedCanaryFile"] = (
 # entry costs nothing and covers a generation that publishes facts again.
 #
 # WHAT THIS GUARD NOW SEES, AND WHAT IT DOES NOT. `publish-dataset.sh` prunes the manifest down to the
-# store (oxyc/den#113), so the only registered key the loop visits is `storeFile` — plus the corpus below,
+# store, so the only registered key the loop visits is `storeFile` — plus the corpus below,
 # which is matched by filename rather than by key. Every other entry is dormant for the same reason
 # `factsFile` is: the artifact is still BUILT, as an INPUT to the store, it is just no longer declared. So
 # this loop cannot see it, and cannot warn that its producer was edited after it was made.

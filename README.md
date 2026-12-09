@@ -37,7 +37,7 @@ verify against the pinned dataset key, and the run says so. The next keyless pub
 The fixed manifest is the sole commit pointer, so a failed pointer upload leaves the old manifest paired
 with its old immutable proof and a retry can safely converge.
 
-The **corpus** ships separately under `corpus-<ver>`, and is kept out of the serving manifest so the box
+The **corpus** ships separately under `corpus-<ver>`, and is kept out of the serving manifest so the serving host
 never downloads it: `corpus-<ver>.jsonl.gz` (47,529 titles, one JSON object per line) is the source of truth
 the store is built from, and `corpus-<ver>-entities.json.gz` maps every referenced Wikidata Q-id to a name.
 A corpus row keeps every model answer whole — each probability and confidence — so a later ranker can use a

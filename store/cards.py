@@ -1,7 +1,7 @@
 """Cards — `card_title` and `card_year`.
 
 den-spec `wire/store-v1.md` § "Cards". Both come from Wikidata: `card_poster` and `votes` were a
-vendor's content and left with oxyc/den#118, so what a card draws is now a free name and a free date.
+vendor's content and were removed from the store, so what a card draws is now a free name and a free date.
 """
 import re
 
@@ -115,7 +115,7 @@ class Cards:
         sec.put("card_title", "I", self.title, 4, expect=rows)
         sec.put("card_year", "h", self.year, 2, expect=rows)
         # No `votes`. It was a TMDB vote count, and the store is a public release asset that may not carry
-        # a vendor's content (oxyc/den#118); the enriched batches it was read from are TMDB Content
+        # a vendor's content; the enriched batches it was read from are TMDB Content
         # outright, so dropping the column drops the last TMDB artifact this writer touched.
         #
         # It is not a signal lost, it is a signal moved: den-atlas joins IMDb's own public

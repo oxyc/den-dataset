@@ -36,8 +36,8 @@ SOURCE_LISTS = {"sourceAuthors": "src_authors"}
 #: months: 67.2% coverage feeding the rail's heaviest weight.
 MAKER_FIELDS = ("directors", "creators", "screenwriters")
 
-#: The same three credits kept apart, so a reader can tell a director from a writer — `makers` cannot
-#: (oxyc/den#135). den-spec's optional role sections, written after `makers`: corpus field -> section.
+#: The same three credits kept apart, so a reader can tell a director from a writer — `makers` cannot.
+#: den-spec's optional role sections, written after `makers`: corpus field -> section.
 ROLE_LISTS = {"directors": "directors", "creators": "creators", "screenwriters": "writers"}
 
 EPOCH = date(1970, 1, 1)

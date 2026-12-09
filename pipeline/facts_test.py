@@ -379,7 +379,7 @@ class Franchise(Staged):
 
 
 class Backfill(Staged):
-    """Properties added after a checkpoint was written (oxyc/den#135): awards, and people's IMDb ids."""
+    """Properties added after a checkpoint was written: awards, and people's IMDb ids."""
 
     def test_a_row_scraped_before_the_awards_is_asked_for_them_once(self):
         self.wd.facts[("movie", 1)]["awardsWon"] = ["Q900"]
@@ -492,7 +492,7 @@ class FranchiseEvidence(Staged):
 
 
 class PersonTraits(Staged):
-    """Gender, birth, death, citizenship and occupation, for credited people only (oxyc/den#136)."""
+    """Gender, birth, death, citizenship and occupation, for credited people only."""
 
     TRAITS = {"gender": ["Q6581072"], "born": {"date": "1946-06-14", "precision": "day"},
               "occupation": ["Q2526255"]}

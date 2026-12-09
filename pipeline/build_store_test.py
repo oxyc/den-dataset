@@ -604,7 +604,7 @@ class StampsTheManifest(unittest.TestCase):
 class RecordsWhatItRead(StoreFixture, unittest.TestCase):
     """`--stamp-meta` records WHAT THE BUILD READ, as `storeInputs`.
 
-    oxyc/den#113's remaining gap. `data-latest` carries one blob, so the manifest names one blob, so
+    The remaining gap after the store-only cutover: `data-latest` carries one blob, so the manifest names one blob, so
     `check_producers.py` — which walks the manifest's keys — checks one blob. The labels, vectors,
     metadata, facts and corpus the store is built FROM are still produced and no longer declared, and a
     store built from a stale one of them published with every guard green. This record is the only thing
@@ -945,7 +945,7 @@ class EverySectionDeclaresWhereItsBytesCameFrom(StoreFixture, unittest.TestCase)
     The store is a PUBLIC release asset, so publishing it redistributes whatever it holds — and until
     this table, a column carrying vendor-licensed content reached that asset by being added to the
     writer and nothing else. Every other guard in this file checks a section against its SOURCE; none
-    of them could see a section that should not exist. See LICENSES.md and oxyc/den#118.
+    of them could see a section that should not exist. See LICENSES.md.
     """
 
     def mutated(self, out_dir, mutation):
@@ -1169,7 +1169,7 @@ class EverySeriesATitleIsPartOfShips(StoreFixture, unittest.TestCase):
 
 
 class IconicStudiosShip(StoreFixture, unittest.TestCase):
-    """`data/iconic-studios.json` reaches the store as the studios the corpus credits (oxyc/den#132).
+    """`data/iconic-studios.json` reaches the store as the studios the corpus credits.
 
     Run against the committed file: Toho is Q875920, and Toho Animation (Q17220720) is listed under it, so
     a title crediting only the anime label is still one of Toho's.
@@ -1223,7 +1223,7 @@ class IconicStudiosShip(StoreFixture, unittest.TestCase):
 
 
 class SearchFactsShip(StoreFixture, unittest.TestCase):
-    """Roles, awards and people's IMDb ids (oxyc/den#135): the optional sections Search filters on."""
+    """Roles, awards and people's IMDb ids: the optional sections Search filters on."""
 
     def span(self, store, name, row):
         offsets = store.ints(f"{name}_o")
@@ -1330,7 +1330,7 @@ class SearchFactsShip(StoreFixture, unittest.TestCase):
 
 
 class PersonTraitsShip(StoreFixture, unittest.TestCase):
-    """Gender, birth, death, citizenship and occupation per entity (oxyc/den#136)."""
+    """Gender, birth, death, citizenship and occupation per entity."""
 
     def entity_span(self, store, name, entity):
         offsets = store.ints(f"{name}_o")

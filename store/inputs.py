@@ -36,7 +36,7 @@ def input_digest(path):
 
     Every input is a file now. It used to handle a DIRECTORY too, digested over its listing, because
     `--enriched` named the batch tree the vote counts came from — and that tree is TMDB Content, which
-    left with the column (oxyc/den#118).
+    left with the column.
     """
     return file_sha256(path), os.path.getsize(path), int(os.path.getmtime(path))
 
@@ -44,8 +44,8 @@ def input_digest(path):
 def build_inputs(args):
     """What this build READ: path, hash, size and mtime for every input argument.
 
-    The store's inputs stopped being published artifacts when `data-latest` went store-only
-    (oxyc/den#113), and the ownership guard went with them: `check_producers.py` walks the keys the
+    The store's inputs stopped being published artifacts when `data-latest` went store-only,
+    and the ownership guard went with them: `check_producers.py` walks the keys the
     MANIFEST names, so once the manifest named only the store, a store built from a labels file its
     producer had outgrown published perfectly clean. Every guard passed and none of them was looking at
     the thing that was stale.

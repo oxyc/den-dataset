@@ -21,7 +21,7 @@
 # Requires `gh` authenticated with write access to the repo. The blobs are gitignored (large derived data),
 # so they live as release assets, never in git.
 #
-# SIGNED (oxyc/den#127, oxyc/den-dataset#178): CI signs the meta keyless with Cosign and publishes its
+# SIGNED (oxyc/den-dataset#178): CI signs the meta keyless with Cosign and publishes its
 # Sigstore bundle beside the meta. A manual publish may instead use the Ed25519 key at
 # $DEN_DATASET_SIGNING_KEY (default ~/.config/den/dataset-signing.pem) — see pipeline/sign_manifest.py.
 # No proof is a refusal; `--unsigned` publishes without either proof, deliberately.
@@ -207,12 +207,12 @@ if [ -n "$retired" ]; then
     cp "$meta" "$meta.prepublish"
   fi
   # NOT a rollback on its own. It declares the LOCAL blob checksums, and a store-only publish uploads
-  # none of those blobs — so re-uploading it alone hands the box a manifest whose shas do not match the
+  # none of those blobs — so re-uploading it alone hands consumers a manifest whose shas do not match the
   # assets, and every sync tick then dies on `sha256sum -c`. It is exact only while the out-dir's blobs
-  # are byte-identical to what is on the release. The rollback that works is the full asset restore in
-  # oxyc/den `deploy/README.md` — blobs first, manifest last.
+  # are byte-identical to what is on the release. The rollback that works is a full asset restore —
+  # blobs first, manifest last.
   echo "dropping from the manifest (the store carries what they held; the pre-cutover manifest is kept"
-  echo "at $(basename "$meta").prepublish — for its KEYS, not as a rollback; see deploy/README.md):"
+  echo "at $(basename "$meta").prepublish — for its KEYS, not as a rollback; restore every asset, blobs first, manifest last):"
   echo "$retired" | sed 's/^/  /'
 fi
 [ "$checked" -eq 1 ] || python3 "$(dirname "$0")/prune_manifest.py" --prune "$meta"
@@ -715,7 +715,7 @@ done
 # family, against the baseline in `data/eval/quality-floors.json`.
 #
 # It moved here from the tvOS app (`ShippedDatasetEvalTests`), which scored the 45.8 MB index that app
-# bundled. oxyc/den#113 Phase 2 deletes that bundle, and the only quality signal in the whole system would
+# bundled. Removing that bundle from the app would have deleted it, and the only quality signal in the whole system would
 # have gone with it as a side effect of a delivery change.
 #
 # ENFORCED, as a ratchet. The baseline is the scores of the labels that ship, recorded with the date and

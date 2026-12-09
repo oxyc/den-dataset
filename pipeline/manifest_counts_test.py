@@ -240,7 +240,7 @@ class Consistency(unittest.TestCase):
 class Coverage(unittest.TestCase):
     """A blob's records as a share of the STORE — the question an absolute count cannot answer.
 
-    The share used to be measured against the labels. `data-latest` stopped publishing them (oxyc/den#113),
+    The share used to be measured against the labels. `data-latest` stopped publishing them,
     and a denominator no manifest names is a guard that quietly returns nothing, so the denominator is now
     the store. Nothing is published beside it today, which makes coverage dormant — see
     `test_nothing_is_scored_while_the_store_is_the_only_published_artifact`. These cases keep the rule and
