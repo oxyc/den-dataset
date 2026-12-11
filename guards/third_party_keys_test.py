@@ -2,6 +2,9 @@
 """The TMDB-key guard, shown to refuse each shape it claims to, and the real `data/` shown clean."""
 import json
 import os
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -45,6 +48,49 @@ class Refusal(unittest.TestCase):
         path = self.write("a.jsonl", '{"overview": 1}\n{not json\n')
         with self.assertRaises(ValueError):
             guard.forbidden_keys(path)
+
+
+class CommandLine(unittest.TestCase):
+    """The guard run as CI runs it, in a repository of its own: exit 0 when clean, exit 1 once a key is
+    committed."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.repo = self.dir.name
+        os.makedirs(os.path.join(self.repo, "guards"))
+        os.makedirs(os.path.join(self.repo, "data"))
+        shutil.copy(guard.__file__, os.path.join(self.repo, "guards", "third_party_keys.py"))
+        self.git("init", "-q")
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", self.repo, *args], check=True, capture_output=True)
+
+    def commit(self, name, value):
+        with open(os.path.join(self.repo, "data", name), "w", encoding="utf-8") as handle:
+            json.dump(value, handle)
+        self.git("add", "--", f"data/{name}")
+
+    def run_guard(self):
+        return subprocess.run([sys.executable, "-I", os.path.join(self.repo, "guards", "third_party_keys.py")],
+                              capture_output=True, text=True)
+
+    def test_exit_status_follows_what_is_committed(self):
+        self.commit("clean.json", {"id": 1, "name": "x"})
+        clean = self.run_guard()
+        self.assertEqual(clean.returncode, 0, clean.stderr)
+
+        self.commit("planted.json", {"rows": [{"id": 1, "vote_count": 12}]})
+        planted = self.run_guard()
+        self.assertEqual(planted.returncode, 1)
+        self.assertIn("data/planted.json", planted.stderr)
+        self.assertIn("vote_count", planted.stderr)
+
+    def test_an_uncommitted_file_is_not_checked(self):
+        with open(os.path.join(self.repo, "data", "scratch.json"), "w", encoding="utf-8") as handle:
+            json.dump({"overview": "text"}, handle)
+        self.commit("clean.json", {"id": 1})
+        self.assertEqual(self.run_guard().returncode, 0)
 
 
 class ThisRepo(unittest.TestCase):
