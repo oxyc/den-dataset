@@ -120,6 +120,8 @@ a day with no error anywhere. They are still built as the store's inputs; the pu
 
 ## Build / test
 
+What an outsider can and cannot reproduce is in [docs/REBUILD.md](docs/REBUILD.md).
+
 Nothing to build. The tests are the steps in `.github/workflows/ci.yml` — `python3 -m unittest` over each
 suite it names, and `bash pipeline/publish-dataset.test.sh` — on Python 3.12. The stages need 3.11 or newer;
 `./den` refuses older.
