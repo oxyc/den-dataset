@@ -505,11 +505,13 @@ def read_answers(ctx, persist=True, p=FIRST, asked=None):
 
 def same_candidates(listed, answered_with, answer=None):
     """Whether an answer bought under `answered_with` still holds for today's `listed` candidates: the same
-    groups in the same letters, and a shared-character candidate (`("characters", keys)`) that has only
-    gained titles. That candidate is every title outside a title's groups that shares one of its fictional
-    characters, so any new film of Batman's lengthens it for every Batman title already answered; the letters
-    those answers chose, and the groups they name, are unchanged. Treating that as new candidates set aside
-    29 answered Batman titles at once, and a daily run holds no article to ask them again.
+    groups in the same letters, and an unchosen shared-character candidate (`("characters", keys)`) whose
+    membership changed. That candidate is every title outside a title's groups that shares one of its
+    fictional characters, so any new film of Batman's lengthens it — and any character-sharing title that
+    gains a Wikidata series/franchise claim or loses its character claim shortens it — for every Batman title
+    already answered; the letters those answers chose, and the groups they name, are unchanged. Treating that
+    as new candidates set aside 29 answered Batman titles at once, and a daily run holds no article to ask
+    them again.
 
     An unchosen suffix may disappear too. The remaining letters still name exactly what they named when the
     answer was bought, and a yes that all the old groups are one franchise is still evidence that their prefix
@@ -517,7 +519,7 @@ def same_candidates(listed, answered_with, answer=None):
     without setting aside a title's unchanged choice among the groups before it.
 
     Only while the chosen candidate is unchanged: an answer that chose the characters letter put the title
-    with the titles it was shown, and a title it never saw does not join them; likewise a removed suffix that
+    with the titles it was shown, and any membership change invalidates it; likewise a removed suffix that
     held the chosen letter invalidates the answer. `answer` is the answer's typed result; without it no choice
     is known and either exception is not tolerated by the caller's own check."""
     letter = ((answer or {}).get("fr__group") or {}).get("choice")
@@ -532,7 +534,7 @@ def same_candidates(listed, answered_with, answer=None):
         if now == then:
             continue
         if index == chosen or not (isinstance(now, tuple) and isinstance(then, tuple)
-                                   and now[0] == then[0] == "characters" and set(then[1]) <= set(now[1])):
+                                   and now[0] == then[0] == "characters"):
             return False
     return True
 
