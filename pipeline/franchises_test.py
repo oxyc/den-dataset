@@ -507,21 +507,26 @@ class Stage(unittest.TestCase):
         return franchises.resolve(titles, groups, {}, {}, {"movie:1": asked_now},
                                   {"movie:1": (answer, candidates)}, {})
 
-    def test_an_answer_holds_when_only_the_shared_character_candidate_gained_titles(self):
-        """A new film of a character lengthens that candidate for every title already answered (daily run
-        38201604704: two new Batman titles set aside 29 answered ones, and the golden set fell below its
-        floor). The letters and groups they chose are unchanged."""
+    def test_an_answer_holds_when_only_the_shared_character_candidate_changed_membership(self):
+        """A new film of a character lengthens that candidate, and a character-sharing title joining a
+        Wikidata franchise shortens it (e.g. tv:125909 gaining P8345=Q4869422 set aside every answered Batman
+        title and dropped the golden set below its floor). The letters and groups they chose are unchanged."""
         was = ["Qs", ("characters", ("movie:1", "movie:3"))]
-        got, counts = self.answered_under(was, ["Qs", ("characters", ("movie:1", "movie:3", "movie:4"))])
-        self.assertEqual(got["Qs"]["members"], {"movie:1": None})
-        self.assertNotIn("answered under other candidates", counts)
+        for now in (["Qs", ("characters", ("movie:1", "movie:3", "movie:4"))],
+                    ["Qs", ("characters", ("movie:1",))],
+                    ["Qs", ("characters", ("movie:1", "movie:4"))]):
+            got, counts = self.answered_under(was, now)
+            self.assertEqual(got["Qs"]["members"], {"movie:1": None}, now)
+            self.assertNotIn("answered under other candidates", counts, now)
 
-    def test_an_answer_that_chose_the_characters_letter_is_set_aside_when_that_list_gained_a_title(self):
-        """The answer put the title with the titles it was shown; one it never saw does not join them."""
+    def test_an_answer_that_chose_the_characters_letter_is_set_aside_when_that_list_changed(self):
+        """The answer put the title with the titles it was shown; membership changes invalidate it."""
         was = ["Qs", ("characters", ("movie:1", "movie:3"))]
-        got, counts = self.answered_under(was, ["Qs", ("characters", ("movie:1", "movie:3", "movie:4"))], "B")
-        self.assertEqual(got, {})
-        self.assertEqual(counts["answered under other candidates"], 1)
+        for now in (["Qs", ("characters", ("movie:1", "movie:3", "movie:4"))],
+                    ["Qs", ("characters", ("movie:1",))]):
+            got, counts = self.answered_under(was, now, "B")
+            self.assertEqual(got, {}, now)
+            self.assertEqual(counts["answered under other candidates"], 1, now)
         # Unchanged, the same answer still stands and the group is exactly the titles it was shown.
         got, _ = self.answered_under(was, list(was), "B")
         self.assertEqual(got["characters:movie:1"]["members"], {"movie:1": None})
@@ -537,10 +542,9 @@ class Stage(unittest.TestCase):
         self.assertEqual(got, {}, "an answer that chose the removed candidate is stale")
         self.assertEqual(counts["answered under other candidates"], 1)
 
-    def test_an_answer_is_set_aside_when_a_group_or_a_character_title_went_away(self):
+    def test_an_answer_is_set_aside_when_a_group_changed_or_appeared(self):
         was = ["Qs", ("characters", ("movie:1", "movie:3"))]
         for now in (["Qother", ("characters", ("movie:1", "movie:3"))],
-                    ["Qs", ("characters", ("movie:1",))],
                     ["Qs", ("characters", ("movie:1", "movie:3")), "Qs2"],
                     ["Qs", "Qs2"]):
             got, counts = self.answered_under(was, now)
