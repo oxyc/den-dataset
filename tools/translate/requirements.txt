@@ -3,7 +3,7 @@
 # from the CPU index first so pip does not fetch the CUDA build:
 #   pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
 torch==2.14.0
-transformers==5.17.0
+transformers==5.25.0
 sentencepiece==0.2.2
 sacremoses==0.2.0
 tokenizers==0.23.2
