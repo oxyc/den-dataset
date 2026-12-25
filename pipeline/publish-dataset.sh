@@ -900,23 +900,10 @@ if [ -n "$bundle_dir" ]; then
   gh release view "$bundle_tag" -R "$REPO" >/dev/null 2>&1 \
     || gh release create "$bundle_tag" -R "$REPO" --title "Corpus ${bundle_tag#corpus-} (source of truth)" \
          --notes "What dataset ${bundle_tag#corpus-} was built from, and what the next run starts from: the corpus, its entities and facts, both vector blobs and their titles, the genres & moods, the doc facts and the Wikidata checkpoints. Derived; no prose."
-  bundle_pids=()
-  bundle_failed=0
   for f in "$bundle_dir"/*; do
     echo "→ $bundle_tag/$(basename "$f")"
-    upload_one "$f" "$bundle_tag" &
-    bundle_pids+=("$!")
-    if [ "${#bundle_pids[@]}" -ge 4 ]; then
-      for pid in "${bundle_pids[@]}"; do
-        wait "$pid" || bundle_failed=1
-      done
-      bundle_pids=()
-    fi
+    upload_one "$f" "$bundle_tag" || exit 1
   done
-  for pid in ${bundle_pids[@]+"${bundle_pids[@]}"}; do
-    wait "$pid" || bundle_failed=1
-  done
-  [ "$bundle_failed" -eq 0 ] || exit 1
 fi
 
 # 3) BLOBS — driven by the MANIFEST, not by a parallel list of globs.
