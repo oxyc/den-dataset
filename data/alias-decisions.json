@@ -538,6 +538,12 @@
       "tmdbId": 462920,
       "alias": "Puberty",
       "why": "no evidence Perfect (2018) was released under this name"
+    },
+    {
+      "mediaType": "tv",
+      "tmdbId": 12549,
+      "alias": "The Mr. Men Show",
+      "why": "Mr. Men and Little Miss (1995) is the UK/France series; The Mr. Men Show is the separate 1997 North American live-action/animated repackaging and the 2008 Cartoon Network reboot (tv:7048)"
     }
   ],
   "keep": [
@@ -6060,6 +6066,78 @@
       "tmdbId": 274556,
       "alias": "Faraway",
       "why": "unsure: a plausible translation of the original title, kept because a wrong keep only adds a search result"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 9378,
+      "alias": "13 Ghosts",
+      "why": "widely used alternate spelling and international title of Thirteen Ghosts (2001, stylized Thir13en Ghosts), remake of 13 Ghosts (1960)"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 13018,
+      "alias": "The List",
+      "why": "initial working and production title of Marcel Langenegger's Deception (2008)"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 13018,
+      "alias": "The Tourist",
+      "why": "pre-release working title and international catalog title of Marcel Langenegger's Deception (2008)"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 252773,
+      "alias": "WTF",
+      "why": "official English-language international and streaming release title of Rémi Gaillard's N'importe qui (2014)"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 336108,
+      "alias": "Downhill",
+      "why": "literal English translation and Wikidata English label (The Downhill) of Giannis Dalianidis's Κατήφορος (1961)"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 336108,
+      "alias": "The Decline",
+      "why": "real English translated and international listing title of Giannis Dalianidis's Κατήφορος (1961)"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 414597,
+      "alias": "Well",
+      "why": "literal English translation of Hungarian Kút (2016) and co-title alongside Primal"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 429405,
+      "alias": "Boys Will Be Boys",
+      "why": "official international English release title of Johan Nijenhuis's Onze Jongens (2016)"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 576784,
+      "alias": "The Humpbacked Horse",
+      "why": "literal English translation of Конёк-Горбунок (2021, released internationally as Upon the Magic Roads), adapting the fairy tale of the same name"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 673748,
+      "alias": "The Castaways",
+      "why": "official international English release title of the 2020 Italian animated film Trash"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 780898,
+      "alias": "Out of This World",
+      "why": "literal English translation and international festival/release title of Marc Fouchard's Hors du monde (2022)"
+    },
+    {
+      "mediaType": "movie",
+      "tmdbId": 1562642,
+      "alias": "Archangel",
+      "why": "development and production title of William Eubank's 2026 film Ghost Soldier"
     }
   ]
 }
