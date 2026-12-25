@@ -292,7 +292,7 @@ upload_one() {
   # read from stdin would consume the list being iterated. gh does not today; not depending on it is free.
   until gh release upload "$tag" -R "$REPO" --clobber "$f" </dev/null; do
     n=$((n + 1)); [ "$n" -ge 3 ] && { echo "error: failed to upload $(basename "$f") after 3 tries" >&2; return 1; }
-    echo "  retry $n for $(basename "$f")…" >&2; sleep 5
+    echo "  retry $n for $(basename "$f")…" >&2; sleep "${DEN_PUBLISH_RETRY_SLEEP:-5}"
   done
 }
 

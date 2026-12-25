@@ -41,6 +41,7 @@ python3 "$HERE/sign_manifest.py" keygen "$KEYDIR/key.pem" >/dev/null || { echo "
 export DEN_DATASET_SIGNING_KEY="$KEYDIR/key.pem"
 DEN_DATASET_PUBLIC_KEY="$(python3 "$HERE/sign_manifest.py" public-key)" || { echo "public-key failed" >&2; exit 1; }
 export DEN_DATASET_PUBLIC_KEY
+export DEN_PUBLISH_RETRY_SLEEP=0
 
 # Does the meta's signature verify, with openssl, against the scratch key's public half?
 signature_verifies() {

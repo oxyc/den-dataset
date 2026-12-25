@@ -12,6 +12,7 @@ A key is matched at any depth of an object, in every committed `data/**/*.json` 
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -20,6 +21,10 @@ FORBIDDEN = frozenset({
     "voteCount", "vote_count", "voteAverage", "vote_average", "popularity", "overview", "tagline",
     "posterPath", "poster_path", "backdrop_path",
 })
+
+#: A JSON object key matching any forbidden name. Skips full JSON parsing when prose values merely mention
+#: words like "overview" or "popularity".
+_FORBIDDEN_KEY_RE = re.compile(r'"(?:' + "|".join(re.escape(k) for k in sorted(FORBIDDEN)) + r')"\s*:')
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -40,8 +45,8 @@ def forbidden_keys(path):
     """The forbidden keys one `.json` or `.jsonl` file carries, sorted."""
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
-    # A file naming none of them as text cannot hold one as a key, so most files are never parsed.
-    if not any(key in text for key in FORBIDDEN):
+    # A file containing none of them as a JSON key cannot hold one, so most files are never parsed.
+    if not _FORBIDDEN_KEY_RE.search(text):
         return []
     found = set()
     if path.endswith(".jsonl"):
