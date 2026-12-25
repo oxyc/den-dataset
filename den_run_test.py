@@ -630,6 +630,7 @@ class DenRun(unittest.TestCase):
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.object(http, "request", cls.upstreams.request), \
                 mock.patch.object(socket.socket, "connect", offline_connect(socket.socket.connect)), \
+                mock.patch("time.sleep"), \
                 mock.patch.object(genres_moods, "CURATED", CURATED), \
                 mock.patch.dict(store.COMMITTED, {artifacts.PREMISE_TAGS.name: PREMISE_TAGS}), \
                 mock.patch.object(genres_moods.gmm, "run_eval", gate_passes):
